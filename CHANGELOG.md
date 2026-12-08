@@ -1,5 +1,55 @@
 # 🐐👑 Goat It Web Admin Versioning Changelog
 
+## [1.11.1](https://github.com/antoinezanardi/goat-it-web-admin/compare/v1.11.0...v1.11.1) (2026-12-08)
+
+### 🐛 Bug Fixes
+
+* **acceptance-tests:** pass the Sentry env the API sandbox now requires ([#751](https://github.com/antoinezanardi/goat-it-web-admin/issues/751)) ([510af91](https://github.com/antoinezanardi/goat-it-web-admin/commit/510af91acc76fa7071928ca4884810eb55082e8e)), references [#750](https://github.com/antoinezanardi/goat-it-web-admin/issues/750) [#744](https://github.com/antoinezanardi/goat-it-web-admin/issues/744) [#705](https://github.com/antoinezanardi/goat-it-web-admin/issues/705) [#737](https://github.com/antoinezanardi/goat-it-web-admin/issues/737) [#694](https://github.com/antoinezanardi/goat-it-web-admin/issues/694) [#1447](https://github.com/antoinezanardi/goat-it-web-admin/issues/1447)
+
+### 🔁 CI
+
+* **deploy:** dispatch the central service deploy broker ([#750](https://github.com/antoinezanardi/goat-it-web-admin/issues/750)) ([3659ac1](https://github.com/antoinezanardi/goat-it-web-admin/commit/3659ac198a34bc6ecdc223ce40e7b90ea92631ad))
+
+### 🧹 Chore
+
+* sync release v1.11.0 from main ([8eeab57](https://github.com/antoinezanardi/goat-it-web-admin/commit/8eeab5724d7ee5113e75eeb8365d49ebf0a3e1f4))
+
+### 📦 Upgraded Dependencies
+
+| Package | Version |
+| --- | :---: |
+| `commitlint monorepo` | `^21.2.4` |
+| `@goat-it/schemas` | `^0.0.26` |
+| `@iconify-json/circle-flags` | `^1.2.14` |
+| `@iconify-json/lucide` | `^1.2.156` |
+| `@nuxt/test-utils` | `^4.4.0` |
+| `@pinia/testing` | `^2.0.2` |
+| `@vitest/eslint-plugin` | `^1.6.28` |
+| `@vue/test-utils` | `^2.6.0` |
+| `chart.js` | `v4.6.1` |
+| `eslint` | `^10.15.0` |
+| `eslint-plugin-unicorn` | `v80` |
+| `happy-dom` | `^21.0.4` |
+| `lint-staged` | `^17.6.1` |
+| `nuxt` | `^4.6.2` |
+| `oxlint` | `^1.91.0` |
+| `oxlint-tsgolint` | `^7.0.2007` |
+| `pinia` | `^4.1.0` |
+| `radashi` | `v13` |
+| `rimraf` | `^6.1.4` |
+| `tailwindcss` | `^4.3.5` |
+| `type-fest` | `v6` |
+| `vite` | `^8.3.8` |
+| `vue-eslint-parser` | `^10.4.2` |
+| `mongo docker tag` | `v9.0.8` |
+| `node.js` | `>=26.13.0` |
+| `oxlint monorepo` | `^1.90.0` |
+| `playwright monorepo` | `^1.65.1` |
+| `pnpm` | `v12.21.0` |
+| `sonarsource/sonarqube-scan-action action` | `v8.5` |
+| `vitest monorepo` | `^5.1.0` |
+| `vue-language-tools monorepo` | `^3.3.14` |
+
 ## [1.11.0](https://github.com/antoinezanardi/goat-it-web-admin/compare/v1.10.0...v1.11.0) (2026-10-16)
 
 ### 🚀 Features
