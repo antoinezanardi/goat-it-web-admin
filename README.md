@@ -140,8 +140,9 @@ pnpm run docker:api-sandbox:update
 Pushes to `develop` publish the `develop` image and deploy it to preproduction, and a GitHub release publishes the
 release and `latest` images and deploys the release tag to production. Both workflows ask the central deployment
 broker in the private `antoinezanardi/goat-it-infra` repository to run the deployment, using the
-`INFRA_DEPLOY_TOKEN` secret; this repository holds no VPS credentials. The deployment job waits for the broker run
-and mirrors its result.
+`INFRA_DEPLOY_TOKEN` secret; no workflow in this repository uses VPS credentials after this change, and the
+retired secrets are listed for deletion in the guide. The deployment job waits for the broker run and mirrors
+its result.
 
 See the **[Deployment Guide](docs/deployment.md)** for the broker contract, required token, failure handling, rollback and the retired SSH path.
 

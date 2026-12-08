@@ -28,7 +28,7 @@ Deployments now run through the central broker:
 - `deploy-to-staging.yml` publishes the `develop` image and asks the broker to deploy it to preproduction.
 - `deploy-to-production.yml` publishes the release and `latest` images and asks the broker to deploy the release tag to production.
 - Both jobs dispatch `deploy-service.yml` in `goat-it-infra` with `service: web-admin`, wait for the broker run and mirror its result.
-- The jobs keep `permissions: contents: read` and hold only `INFRA_DEPLOY_TOKEN`. No workflow in this repository opens an SSH connection.
+- The jobs keep `permissions: contents: read` and use only `INFRA_DEPLOY_TOKEN`. No workflow in this repository opens an SSH connection.
 
 ## 2. Deployment flows
 
