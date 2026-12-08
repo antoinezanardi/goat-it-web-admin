@@ -100,9 +100,9 @@ repository-level because the reusable Docker build's upload job does not declare
 
 | Symptom | Meaning | Action |
 |---|---|---|
-| Job fails with `GH_TOKEN is empty` | `INFRA_DEPLOY_TOKEN` is missing or not visible | Create the secret, or scope it to the job's environment |
+| Job fails with `GH_TOKEN is empty` | `INFRA_DEPLOY_TOKEN` is missing or not visible | Create or update the **repository** secret `INFRA_DEPLOY_TOKEN` |
 | Job fails with `gh (GitHub CLI) is required` | The runner image no longer ships `gh` | Restore `gh` on the runner before retrying |
-| Job fails after about three minutes | The broker run never appeared | Check the token's Actions read/write access and the broker on `main` |
+| Job fails after about three minutes | The broker run was not found and the deployment outcome is unknown | Locate the run in `antoinezanardi/goat-it-infra` by correlation ID and inspect it before retrying or rolling back |
 | Job fails with the broker run | The broker reported a failed deployment | Open the matching broker run in `goat-it-infra` and follow its runbook |
 | Job stops at 20 minutes | The broker run or image pull exceeded the job timeout | Inspect the broker run before retrying |
 

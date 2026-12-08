@@ -53,13 +53,16 @@ gh workflow run "${INFRA_WORKFLOW}" \
 
 run_id=""
 for attempt in $(seq 1 "${MAX_ATTEMPTS}"); do
-  run_id="$(gh run list \
+  if ! run_id="$(gh run list \
     --repo "${INFRA_REPOSITORY}" \
     --workflow "${INFRA_WORKFLOW}" \
     --event workflow_dispatch \
     --limit 30 \
     --json databaseId,displayTitle \
-    --jq ".[] | select(.displayTitle | contains(\"${CORRELATION_ID}\")) | .databaseId")"
+    --jq ".[] | select(.displayTitle | contains(\"${CORRELATION_ID}\")) | .databaseId" 2>/dev/null)"; then
+    run_id=""
+    echo "::warning::Broker run lookup failed (attempt ${attempt}/${MAX_ATTEMPTS}); retrying." >&2
+  fi
 
   if [[ -n "${run_id}" ]]; then
     break
