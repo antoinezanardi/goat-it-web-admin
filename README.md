@@ -35,6 +35,7 @@
 - [🔨 Installation](#installation)
 - [🚀 Build](#build)
 - [🐳 Docker](#docker)
+- [🚢 Deployment](#deployment)
 - [💯 Tests](#tests)
 - [☑️ Code analysis and consistency](#code-analysis-and-consistency)
 - [📈 Releases & Changelog](#versions)
@@ -133,6 +134,16 @@ pnpm run docker:api-sandbox:reset
 # Update the Goat It API sandbox image (pulls the latest develop image from Docker Hub) and restart the sandbox with the new image
 pnpm run docker:api-sandbox:update
 ```
+
+## <a name="deployment">🚢 Deployment</a>
+
+Pushes to `develop` publish the `develop` image and deploy it to preproduction, and a GitHub release publishes the
+release and `latest` images and deploys the release tag to production. Both workflows ask the central deployment
+broker in the private `antoinezanardi/goat-it-infra` repository to run the deployment, using the
+`INFRA_DEPLOY_TOKEN` secret; this repository holds no VPS credentials. The deployment job waits for the broker run
+and mirrors its result.
+
+See the **[Deployment Guide](docs/deployment.md)** for the broker contract, required token, failure handling, rollback and the retired SSH path.
 
 ## <a name="tests">💯 Tests</a>
 
