@@ -178,6 +178,12 @@ failed visibility call only adds a `::warning::` annotation.
   audit line, release pull request link and timestamp. It applies the `incident` label when that label exists and
   creates the issue without a label otherwise. It never creates or labels issues beyond that and never closes an
   incident: close it manually once the incident is resolved.
+- **Step summary.** The finish step appends a `Deploy summary` field/value table to the Summary tab of the
+  application run, for staging and production alike, after the production comment and incident. It lists the
+  environment, service, requested and deployed tag, effective digest (the failed digest on a rollback), health,
+  migrations, result, rollback and failed/recovered digest rows, broker run, last audit line, the repository
+  Deployments page and, on production, the release pull request and incident links when they exist. It is
+  informational and best effort: an empty `GITHUB_STEP_SUMMARY` is a no-op and a write failure only logs a warning.
 - **Staging is silent.** Preproduction deploys never comment on a pull request and never open an incident.
 
 ## 8. Retired SSH path and unused secrets
