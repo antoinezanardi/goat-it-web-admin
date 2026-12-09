@@ -46,10 +46,9 @@ jobs:
           repositories: goat-it-web-admin
           contents: read
           deployments: write
-          pull-requests: write
-          issues: write
 
       - name: Start the deployment record 🐑
+        id: deployment_start
         if: steps.visibility.outputs.token != ''
         continue-on-error: true
         uses: ./.github/actions/report-deployment
@@ -57,7 +56,7 @@ jobs:
           token: ${{ steps.visibility.outputs.token }}
           phase: start
           environment: preproduction
-          ref: develop
+          ref: ${{ github.sha }}
           service: web-admin
           tag: develop
           environment-url: https://admin.staging.goat-it.fr
@@ -86,7 +85,10 @@ jobs:
             echo "::warning::The broker run ID is missing; the deploy summary was not downloaded."
             exit 0
           fi
-          gh run download "${BROKER_RUN_ID}" --repo antoinezanardi/goat-it-infra --name deploy-summary --dir "${SUMMARY_DIRECTORY}"
+          if ! gh run download "${BROKER_RUN_ID}" --repo antoinezanardi/goat-it-infra --name deploy-summary --dir "${SUMMARY_DIRECTORY}"; then
+            echo "::warning::The deploy summary artifact could not be downloaded; the record falls back to the broker outcome."
+            exit 0
+          fi
 
       - name: Finish the deployment record 🐑
         if: always()
@@ -96,7 +98,7 @@ jobs:
           token: ${{ steps.visibility.outputs.token }}
           phase: finish
           environment: preproduction
-          ref: develop
+          ref: ${{ github.sha }}
           service: web-admin
           tag: develop
           environment-url: https://admin.staging.goat-it.fr
@@ -104,3 +106,4 @@ jobs:
           broker-result: ${{ steps.broker.outcome }}
           health-result: ${{ steps.broker.outcome }}
           summary-path: ${{ runner.temp }}/deploy-summary
+          deployment-id: ${{ steps.deployment_start.outputs.deployment_id }}

@@ -43,7 +43,7 @@ Deployments now run through the central broker:
 | Images | `develop`, `linux/amd64` and `linux/arm64`, in the `Docker Image Staging` environment |
 | Dispatch | `environment: preproduction`, `service: web-admin`, `tag: develop` |
 | Gate | The `deploy-to-preproduction` job waits for the broker run and fails when it fails |
-| Visibility | The deployment record closes as `Live Staging`, silent outside GitHub Deployments |
+| Visibility | The `Live Staging` record closes from the built commit SHA, silent outside GitHub Deployments |
 
 ### 2.2 Production
 
@@ -104,9 +104,11 @@ downloads its `deploy-summary` artifact. It is the only broker credential and it
 Phase 3 migration.
 
 `GOAT_IT_SHEPHERD_APP_ID` and `GOAT_IT_SHEPHERD_PRIVATE_KEY` are the `goat-it-shepherd` GitHub App credentials.
-Both deploy workflows mint a one-hour installation token from them, scoped to `goat-it-web-admin` with
-`contents: read`, `deployments: write`, `pull-requests: write` and `issues: write`. That token is used only for
-deployment visibility; it cannot dispatch the broker, and the App must be installed on this repository.
+Both deploy workflows mint a one-hour installation token from them, scoped to `goat-it-web-admin`. The staging
+workflow requests only `contents: read` and `deployments: write`, because preproduction returns before any pull
+request or issue operation. The production workflow also requests `pull-requests: write` and `issues: write` for the
+release comment and the incident. That token is used only for deployment visibility; it cannot dispatch the broker,
+and the App must be installed on this repository.
 
 Both secrets are repository-level. The deploy jobs declare no Actions environment, so an environment-scoped copy
 would not be read. The visibility token is bound to the reporting steps only, minted with
@@ -137,16 +139,21 @@ recreates it; the rollback procedure is below.
 The broker records the deployed image tag in the infra deploy history, which is the reference for what is running
 and for rollback.
 
-To roll back:
+**Production** rolls back to an immutable release tag:
 
 1. Pick the previous release tag from the GitHub releases, the Docker Hub tags or the infra deploy history.
 2. Dispatch `deploy-service.yml` in `goat-it-infra` with `environment: production`, `service: web-admin` and that
    tag, or follow the private `goat-it-infra` runbook.
-3. Verify the environment's public URL (`admin.goat-it.fr` in production, `admin.staging.goat-it.fr` in
-   preproduction) and the infra deploy-history entry.
+3. Verify `https://admin.goat-it.fr` and the infra deploy-history entry.
 
 Do not create a release to roll back, and do not rerun `deploy-to-production.yml` with a mutable tag. The release
 tag is immutable and is what the workflow records.
+
+**Preproduction** has no immutable tag to return to: `develop` is mutable, so a preproduction rollback is a
+forward fix. Merge or revert on `develop`, let the staging workflow rebuild the image, and let the same workflow
+deploy it again. To dispatch an emergency preproduction deploy by hand, use `environment: preproduction`,
+`service: web-admin` and `tag: develop` — never `environment: production` for a staging URL. Verify
+`https://admin.staging.goat-it.fr` and the infra deploy-history entry.
 
 ## 7. Deployment visibility
 
@@ -162,28 +169,46 @@ failed visibility call only adds a `::warning::` annotation.
   because no health probe reads one, so the workflows use the literal URLs documented here; add repository
   variables only if a host move makes the literals stale.
 - **Summary download.** The job downloads the broker's `deploy-summary` artifact with `INFRA_DEPLOY_TOKEN` after
-  the broker step, including when it fails, and passes it to the finish step. When the artifact is missing, the
-  result falls back to the broker step outcome, while the deployed tag, digest, health and audit line stay
-  `unknown`. This repository has no separate health step, so the broker step outcome is also the health result.
+  the broker step, including when it fails, and passes it to the finish step. A download failure is a
+  `::warning::`, never a failed step. The finish step validates the file with `jq -e .`; an invalid file is a
+  warning and is ignored. When the artifact is missing or invalid, the result falls back to the broker step
+  outcome, while the deployed tag, digest, health and audit line stay `unknown`. This repository has no separate
+  health step, so the broker step outcome is also the health result.
 - **Deployment records.** The start step creates the deployment, then `queued` and `in_progress` statuses. The
-  finish step creates the final `success` or `failure` status with the digest and health from the summary; the
-  deployment `log_url` moves from the application run URL to the broker run URL.
+  record `ref` is `github.sha` (the built commit) on preproduction and the release tag on production; the tag and
+  description stay `web-admin develop` or `web-admin v<tag>`. Production records set `production_environment: true`,
+  preproduction records `false`. The finish step creates the final `success` or `failure` status with the digest
+  and health from the summary, and the deployment `log_url` moves from the application run URL to the broker run
+  URL.
+- **Deployment ID handoff.** The start step exposes the record ID as the `deployment_id` action output, and the
+  finish step receives it through its `deployment-id` input. The ID is also appended to `GITHUB_ENV` as
+  `SHEPHERD_DEPLOYMENT_ID` as a fallback. When both are empty, the finish step recovers the start record by listing
+  the deployments of the target environment and matching the `correlation_id` payload without a `recovered_from`,
+  so the original start record receives the final status instead of a duplicate. When no record matches, it warns
+  and creates one. A failed `GITHUB_ENV` append therefore no longer leaves the start record `in_progress`.
 - **Release comment (production).** The finish step finds the merged pull request titled exactly `Release v<tag>` on
   `main` and creates or updates the single comment carrying the `<!-- goat-it-shepherd:deployment -->` marker with
   the requested and deployed tag, digest, health, migrations, result, broker run link, last audit line and incident
   link. When no release pull request is found, it logs a warning and skips the comment.
+- **Compact rollback status.** A rollback keeps the attempted deployment status short: `failure`, with the
+  rollback result and recovered tag (`web-admin <tag>: failure, rollback=success -> <recovered tag>`). The failed
+  ref and failed digest live in the release comment and the incident, not in the 140-character status. The
+  recovered tag gets its own `success` record carrying the recovered digest and the broker run URL.
 - **Production incident.** On a production failure, the finish step opens or updates the single open issue whose
   body carries the `<!-- goat-it-shepherd:incident service=web-admin environment=production -->` marker, titled
   `Production deploy incident — web-admin`, with the failed and recovered tag and digest, health, broker run,
-  audit line, release pull request link and timestamp. It applies the `incident` label when that label exists and
-  creates the issue without a label otherwise. It never creates or labels issues beyond that and never closes an
-  incident: close it manually once the incident is resolved.
+  audit line, release pull request link and timestamp. The `incident` label is applied only when the issue is
+  created, and only if the label exists; an existing incident is updated without changing its labels. It never
+  creates or labels issues beyond that and never closes an incident: close it manually once the incident is
+  resolved.
 - **Step summary.** The finish step appends a `Deploy summary` field/value table to the Summary tab of the
   application run, for staging and production alike, after the production comment and incident. It lists the
   environment, service, requested and deployed tag, effective digest (the failed digest on a rollback), health,
   migrations, result, rollback and failed/recovered digest rows, broker run, last audit line, the repository
   Deployments page and, on production, the release pull request and incident links when they exist. It is
   informational and best effort: an empty `GITHUB_STEP_SUMMARY` is a no-op and a write failure only logs a warning.
+  Failed reporting steps stay visible as `::warning::` annotations because every visibility step is
+  `continue-on-error: true`.
 - **Staging is silent.** Preproduction deploys never comment on a pull request and never open an incident.
 
 ## 8. Retired SSH path and unused secrets
