@@ -118,7 +118,9 @@ The release flow uses two credentials: the `develop` → `main` release pull req
 release, opens the release-commit pull request into `develop` from `prepare-release`, and opens the `main` →
 `develop` sync pull request from `release-creation`, merged with a merge commit so the release tag stays
 reachable from `develop`. `main` only tags and publishes the release; the version and changelog commit is
-prepared on `develop` by `prepare-release`.
+prepared on `develop` by `prepare-release`. Before publishing, the release job recomputes the version with a dry
+run and fails if the committed `package.json` version or `CHANGELOG.md` section does not match; rerun
+`prepare-release` and merge the release commit in that case.
 
 No Docker Hub or application secret changes are needed. `DOCKER_HUB_USERNAME` and `DOCKER_HUB_PASSWORD` remain
 repository-level because the reusable Docker build's upload job does not declare an environment.
