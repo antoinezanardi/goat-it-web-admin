@@ -114,8 +114,9 @@ Both secrets are repository-level. The deploy jobs declare no Actions environmen
 would not be read. The visibility token is bound to the reporting steps only, minted with
 `continue-on-error: true`, and revoked at job end.
 
-The release flow is untouched: `SEMANTIC_RELEASE_TOKEN` still drives semantic-release, the release pull request and
-the `main` to `develop` sync. No release credential is replaced by the Shepherd App in this change.
+The release flow uses the Shepherd App too: `release-creation.yml` mints a token scoped to `goat-it-web-admin` to
+tag and publish the GitHub release, and `sync-develop` opens an auto-merged pull request instead of pushing to
+`develop`. The version and changelog commit is prepared on `develop` by the `prepare-release` workflow.
 
 No Docker Hub or application secret changes are needed. `DOCKER_HUB_USERNAME` and `DOCKER_HUB_PASSWORD` remain
 repository-level because the reusable Docker build's upload job does not declare an environment.
