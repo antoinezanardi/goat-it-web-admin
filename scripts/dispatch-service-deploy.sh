@@ -14,6 +14,10 @@
 #   TAG              Image tag to deploy (required).
 #   CORRELATION_ID   Correlation ID used to find the dispatched run (required).
 #
+# Outputs:
+#   broker_run_id    Database ID of the dispatched broker run.
+#   broker_run_url   URL of the dispatched broker run.
+#
 # Exit codes: 1 when a command is missing, a variable is missing, the run is
 #             not found or the run fails.
 # -----------------------------------------------------------------------------
@@ -77,6 +81,13 @@ done
 if [[ -z "${run_id}" ]]; then
   echo "::error::Could not find the infra broker run for correlation ID ${CORRELATION_ID}." >&2
   exit 1
+fi
+
+if [[ -n "${GITHUB_OUTPUT:-}" ]]; then
+  {
+    echo "broker_run_id=${run_id}"
+    echo "broker_run_url=${GITHUB_SERVER_URL:-https://github.com}/${INFRA_REPOSITORY}/actions/runs/${run_id}"
+  } >> "${GITHUB_OUTPUT}"
 fi
 
 gh run watch "${run_id}" --repo "${INFRA_REPOSITORY}" --exit-status --interval "${RETRY_DELAY_SECONDS}"
