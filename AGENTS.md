@@ -269,7 +269,7 @@ Slash commands available in OpenCode sessions:
 ## Useful docs (`docs/`)
 
 - `docs/superpowers/` – Agent workflow artifacts: `specs/` (design specs from brainstormer), `plans/` (implementation plans from plan-writer).
-- `docs/deployment.md` – Full deployment guide: central infra broker, `INFRA_DEPLOY_TOKEN`, Shepherd deployment visibility, failure handling, rollback and retired SSH path.
+- `docs/deployment.md` – Full deployment guide: central infra broker with the `goat-it-shepherd` token, Shepherd deployment visibility, failure handling, rollback and retired SSH path.
 - `docs/unit-testing.md` – Full human-readable unit testing guide (patterns, examples, pitfalls).
 - `docs/acceptance-testing.md` – Full acceptance testing guide (Cucumber, Playwright, patterns, examples).
 

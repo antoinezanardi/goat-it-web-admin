@@ -36,7 +36,7 @@ command -v gh >/dev/null 2>&1 || {
 }
 
 if [[ -z "${GH_TOKEN:-}" ]]; then
-  echo "::error::GH_TOKEN is empty. Configure the INFRA_DEPLOY_TOKEN secret with Actions read and write access to ${INFRA_REPOSITORY}." >&2
+  echo "::error::GH_TOKEN is empty. Check the GOAT_IT_SHEPHERD_APP_ID and GOAT_IT_SHEPHERD_PRIVATE_KEY secrets, and install the goat-it-shepherd App on ${INFRA_REPOSITORY} with Actions write access." >&2
   exit 1
 fi
 
