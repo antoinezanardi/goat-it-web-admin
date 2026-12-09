@@ -144,7 +144,13 @@ broker in the private `antoinezanardi/goat-it-infra` repository to run the deplo
 retired secrets are listed for deletion in the guide. The deployment job waits for the broker run and mirrors
 its result.
 
-See the **[Deployment Guide](docs/deployment.md)** for the broker contract, required token, failure handling, rollback and the retired SSH path.
+Each deploy is also recorded as a GitHub Deployment on `Live Staging` / `Live Production` through a short-lived
+`goat-it-shepherd` token (`GOAT_IT_SHEPHERD_APP_ID` / `GOAT_IT_SHEPHERD_PRIVATE_KEY`). Production deploys update
+one comment on the merged release pull request and, on failure, open one `Production deploy incident — web-admin`
+issue. Visibility is best effort and never changes the deploy outcome; `INFRA_DEPLOY_TOKEN` still dispatches the
+broker and the release flow still uses `SEMANTIC_RELEASE_TOKEN`.
+
+See the **[Deployment Guide](docs/deployment.md)** for the broker contract, required tokens, deployment visibility, failure handling, rollback and the retired SSH path.
 
 ## <a name="tests">💯 Tests</a>
 
