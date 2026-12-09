@@ -1,5 +1,36 @@
 # 🐐👑 Goat It Web Admin Versioning Changelog
 
+## [1.12.0](https://github.com/antoinezanardi/goat-it-web-admin/compare/v1.11.1...v1.12.0) (2026-12-09)
+
+### 🚀 Features
+
+* **deploy:** record deployments and production incidents ([#757](https://github.com/antoinezanardi/goat-it-web-admin/issues/757)) ([a94914c](https://github.com/antoinezanardi/goat-it-web-admin/commit/a94914c7c26f691541431b70599d5ff9d905743e)), references [#1618](https://github.com/antoinezanardi/goat-it-web-admin/issues/1618) [#48](https://github.com/antoinezanardi/goat-it-web-admin/issues/48) [#1617](https://github.com/antoinezanardi/goat-it-web-admin/issues/1617)
+
+### 🔁 CI
+
+* **release:** add prepare-release workflow ([#761](https://github.com/antoinezanardi/goat-it-web-admin/issues/761)) ([3089c98](https://github.com/antoinezanardi/goat-it-web-admin/commit/3089c98bc7a2e77d200e2dfd9272f5b366d5c53f))
+
+### 🧹 Chore
+
+* sync release v1.11.1 from main ([52b42eb](https://github.com/antoinezanardi/goat-it-web-admin/commit/52b42ebf33286983badaef3cb57cfc99efa3f68a))
+
+### 📦 Upgraded Dependencies
+
+| Package | Version |
+| --- | :---: |
+| `commitlint monorepo` | `^21.3.0` |
+| `@iconify-json/circle-flags` | `^1.2.15` |
+| `@iconify-json/lucide` | `^1.2.165` |
+| `@nuxt/hints` | `^1.1.7` |
+| `chart.js` | `v4.6.3` |
+| `radashi` | `^13.1.2` |
+| `semantic-release` | `v26` |
+| `type-fest` | `^6.0.3` |
+| `vue-chartjs` | `^5.3.7` |
+| `mongo docker tag` | `v9.0.9` |
+| `playwright monorepo` | `^1.65.2` |
+| `vitest monorepo` | `^5.1.2` |
+
 ## [1.11.1](https://github.com/antoinezanardi/goat-it-web-admin/compare/v1.11.0...v1.11.1) (2026-12-08)
 
 ### 🐛 Bug Fixes
