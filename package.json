@@ -107,7 +107,7 @@
     "@iconify-json/lucide": "^1.2.165",
     "@number-flow/vue": "^0.5.2",
     "@nuxt/eslint": "^1.17.0",
-    "@nuxt/hints": "^1.1.5",
+    "@nuxt/hints": "^1.1.7",
     "@nuxt/test-utils": "^4.4.0",
     "@nuxt/ui": "^4.11.3",
     "@nuxtjs/i18n": "^10.5.0",
