@@ -147,8 +147,10 @@ and mirrors its result.
 Each deploy is also recorded as a GitHub Deployment on `Live Staging` / `Live Production` through a short-lived
 `goat-it-shepherd` token (`GOAT_IT_SHEPHERD_APP_ID` / `GOAT_IT_SHEPHERD_PRIVATE_KEY`). Production deploys update
 one comment on the merged release pull request and, on failure, open one `Production deploy incident — web-admin`
-issue. Visibility is best effort and never changes the deploy outcome; the `goat-it-infra` `goat-it-shepherd` token
-dispatches the broker and the release flow still uses `SEMANTIC_RELEASE_TOKEN`.
+issue. Visibility is best effort and never changes the deploy outcome. The `goat-it-infra` `goat-it-shepherd` token
+dispatches the broker and downloads its summary. The release flow mints its own short-lived token: `main` only tags
+and publishes the GitHub release, and it is merged back into `develop` through an auto-merged merge-commit pull
+request.
 
 See the **[Deployment Guide](docs/deployment.md)** for the broker contract, required tokens, deployment visibility, failure handling, rollback and the retired SSH path.
 
