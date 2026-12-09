@@ -29,7 +29,7 @@ services:
 
   mongodb-0:
     container_name: goat-it-api-sandbox-mongodb-0
-    image: mongo:9.0.8
+    image: mongo:9.0.9
     volumes:
       - goat-it-api-sandbox-mongodb-0-data:/data/db
     healthcheck:
@@ -66,7 +66,7 @@ services:
 
   mongodb-1:
     container_name: goat-it-api-sandbox-mongodb-1
-    image: mongo:9.0.8
+    image: mongo:9.0.9
     volumes:
       - goat-it-api-sandbox-mongodb-1-data:/data/db
     healthcheck:
@@ -103,7 +103,7 @@ services:
 
   mongodb-2:
     container_name: goat-it-api-sandbox-mongodb-2
-    image: mongo:9.0.8
+    image: mongo:9.0.9
     volumes:
       - goat-it-api-sandbox-mongodb-2-data:/data/db
     healthcheck:
@@ -140,7 +140,7 @@ services:
 
   mongodb-3:
     container_name: goat-it-api-sandbox-mongodb-3
-    image: mongo:9.0.8
+    image: mongo:9.0.9
     volumes:
       - goat-it-api-sandbox-mongodb-3-data:/data/db
     healthcheck:
