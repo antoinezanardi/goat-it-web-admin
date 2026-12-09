@@ -1,5 +1,21 @@
 # 🐐👑 Goat It Web Admin Versioning Changelog
 
+## [1.12.1](https://github.com/antoinezanardi/goat-it-web-admin/compare/v1.12.0...v1.12.1) (2026-12-09)
+
+### 🐛 Bug Fixes
+
+* **release:** checkout before minting the prepare-release token ([#773](https://github.com/antoinezanardi/goat-it-web-admin/issues/773)) ([1c9d5e1](https://github.com/antoinezanardi/goat-it-web-admin/commit/1c9d5e170b0204ed26577086b506c42a65fef5cd))
+* **release:** verify the prepared version before publishing ([#772](https://github.com/antoinezanardi/goat-it-web-admin/issues/772)) ([b0cd89e](https://github.com/antoinezanardi/goat-it-web-admin/commit/b0cd89ed62d479eb7ec36257cfe2e6b6972b3bd7))
+
+### 🔁 CI
+
+* **deploy:** use the Shepherd broker token ([#769](https://github.com/antoinezanardi/goat-it-web-admin/issues/769)) ([6f1b117](https://github.com/antoinezanardi/goat-it-web-admin/commit/6f1b1178d23dbececa0b7ef587c4cd757f1e61e0)), closes [#753](https://github.com/antoinezanardi/goat-it-web-admin/issues/753)
+* **release:** use the Shepherd token and PR-based sync ([#770](https://github.com/antoinezanardi/goat-it-web-admin/issues/770)) ([b190ed2](https://github.com/antoinezanardi/goat-it-web-admin/commit/b190ed22044dc1e210432b42aa19fc37f94e31ab)), closes [#754](https://github.com/antoinezanardi/goat-it-web-admin/issues/754)
+
+### 🧹 Chore
+
+* sync release v1.12.0 from main ([ab4ef55](https://github.com/antoinezanardi/goat-it-web-admin/commit/ab4ef55676fa161c5c3eb14c134959c7155a1fb1))
+
 ## [1.12.0](https://github.com/antoinezanardi/goat-it-web-admin/compare/v1.11.1...v1.12.0) (2026-12-09)
 
 ### 🚀 Features
