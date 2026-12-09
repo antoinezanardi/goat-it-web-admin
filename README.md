@@ -139,16 +139,18 @@ pnpm run docker:api-sandbox:update
 
 Pushes to `develop` publish the `develop` image and deploy it to preproduction, and a GitHub release publishes the
 release and `latest` images and deploys the release tag to production. Both workflows ask the central deployment
-broker in the private `antoinezanardi/goat-it-infra` repository to run the deployment, using the
-`INFRA_DEPLOY_TOKEN` secret; no workflow in this repository uses VPS credentials after this change, and the
-retired secrets are listed for deletion in the guide. The deployment job waits for the broker run and mirrors
-its result.
+broker in the private `antoinezanardi/goat-it-infra` repository to run the deployment, using a short-lived
+`goat-it-shepherd` token scoped to `goat-it-infra`; no workflow in this repository uses VPS credentials after this
+change, and the retired secrets are listed for deletion in the guide. The deployment job waits for the broker run
+and mirrors its result.
 
 Each deploy is also recorded as a GitHub Deployment on `Live Staging` / `Live Production` through a short-lived
 `goat-it-shepherd` token (`GOAT_IT_SHEPHERD_APP_ID` / `GOAT_IT_SHEPHERD_PRIVATE_KEY`). Production deploys update
 one comment on the merged release pull request and, on failure, open one `Production deploy incident — web-admin`
-issue. Visibility is best effort and never changes the deploy outcome; `INFRA_DEPLOY_TOKEN` still dispatches the
-broker and the release flow still uses `SEMANTIC_RELEASE_TOKEN`.
+issue. Visibility is best effort and never changes the deploy outcome. The `goat-it-infra` `goat-it-shepherd` token
+dispatches the broker and downloads its summary. The release flow mints its own short-lived token: `main` only tags
+and publishes the GitHub release, and it is merged back into `develop` through an auto-merged merge-commit pull
+request.
 
 See the **[Deployment Guide](docs/deployment.md)** for the broker contract, required tokens, deployment visibility, failure handling, rollback and the retired SSH path.
 

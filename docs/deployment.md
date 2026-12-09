@@ -30,8 +30,8 @@ Deployments now run through the central broker:
 - `deploy-to-staging.yml` publishes the `develop` image and asks the broker to deploy it to preproduction.
 - `deploy-to-production.yml` publishes the release and `latest` images and asks the broker to deploy the release tag to production.
 - Both jobs dispatch `deploy-service.yml` in `goat-it-infra` with `service: web-admin`, wait for the broker run and mirror its result.
-- Both jobs keep `permissions: contents: read` and use `INFRA_DEPLOY_TOKEN` to dispatch the broker and download its summary. No workflow in this repository opens an SSH connection.
-- Both jobs also mint a separate, short-lived `goat-it-shepherd` token to record the deployment on GitHub and, in production, comment on the release pull request and open an incident issue. That reporting is best effort and never changes the deployment outcome.
+- Both jobs keep `permissions: contents: read` and mint a short-lived `goat-it-shepherd` token scoped to `antoinezanardi/goat-it-infra` with **Actions: write** to dispatch the broker and download its summary. No workflow in this repository opens an SSH connection.
+- Both jobs also mint a second, short-lived `goat-it-shepherd` token to record the deployment on GitHub and, in production, comment on the release pull request and open an incident issue. That reporting is best effort and never changes the deployment outcome.
 
 ## 2. Deployment flows
 
@@ -73,7 +73,7 @@ Both deploy jobs run `scripts/dispatch-service-deploy.sh` with five environment 
 
 | Variable | Value |
 |---|---|
-| `GH_TOKEN` | `secrets.INFRA_DEPLOY_TOKEN` |
+| `GH_TOKEN` | `steps.shepherd.outputs.token` |
 | `ENVIRONMENT` | `preproduction` or `production` |
 | `SERVICE` | `web-admin` |
 | `TAG` | `develop` for staging, `github.event.release.tag_name` for production |
@@ -98,24 +98,29 @@ health check is the deployment gate and the source of the recorded health result
 
 ## 4. Required configuration
 
-`INFRA_DEPLOY_TOKEN` is a fine-grained personal access token with **Actions: read and write** on
-`antoinezanardi/goat-it-infra`. Store it as a repository secret. It dispatches the broker, watches its run and
-downloads its `deploy-summary` artifact. It is the only broker credential and it remains in place until the
-Phase 3 migration.
+`GOAT_IT_SHEPHERD_APP_ID` and `GOAT_IT_SHEPHERD_PRIVATE_KEY` are the `goat-it-shepherd` GitHub App credentials,
+stored as repository secrets. Both deploy workflows mint a one-hour installation token from them, scoped to
+`antoinezanardi/goat-it-infra` with **Actions: write**. That token dispatches the broker, watches its run and
+downloads its `deploy-summary` artifact, so the App must be installed on `goat-it-infra`.
 
-`GOAT_IT_SHEPHERD_APP_ID` and `GOAT_IT_SHEPHERD_PRIVATE_KEY` are the `goat-it-shepherd` GitHub App credentials.
-Both deploy workflows mint a one-hour installation token from them, scoped to `goat-it-web-admin`. The staging
+Both deploy workflows also mint a second one-hour installation token, scoped to `goat-it-web-admin`. The staging
 workflow requests only `contents: read` and `deployments: write`, because preproduction returns before any pull
 request or issue operation. The production workflow also requests `pull-requests: write` and `issues: write` for the
-release comment and the incident. That token is used only for deployment visibility; it cannot dispatch the broker,
-and the App must be installed on this repository.
+release comment and the incident. That token is used only for deployment visibility, so the App must also be
+installed on this repository.
 
 Both secrets are repository-level. The deploy jobs declare no Actions environment, so an environment-scoped copy
-would not be read. The visibility token is bound to the reporting steps only, minted with
-`continue-on-error: true`, and revoked at job end.
+would not be read. The broker token is bound to the dispatch and summary steps, while the visibility token is bound
+to the reporting steps only and minted with `continue-on-error: true`; both are revoked at job end.
 
-The release flow is untouched: `SEMANTIC_RELEASE_TOKEN` still drives semantic-release, the release pull request and
-the `main` to `develop` sync. No release credential is replaced by the Shepherd App in this change.
+The release flow uses two credentials: the `develop` → `main` release pull request is created and updated by
+`upsert-pr-release.yml` with the workflow `GITHUB_TOKEN`; the Shepherd App token tags and publishes the GitHub
+release, opens the release-commit pull request into `develop` from `prepare-release`, and opens the `main` →
+`develop` sync pull request from `release-creation`, merged with a merge commit so the release tag stays
+reachable from `develop`. `main` only tags and publishes the release; the version and changelog commit is
+prepared on `develop` by `prepare-release`. Before publishing, the release job recomputes the version with a dry
+run and fails if the committed `package.json` version or `CHANGELOG.md` section does not match; rerun
+`prepare-release` and merge the release commit in that case.
 
 No Docker Hub or application secret changes are needed. `DOCKER_HUB_USERNAME` and `DOCKER_HUB_PASSWORD` remain
 repository-level because the reusable Docker build's upload job does not declare an environment.
@@ -124,7 +129,7 @@ repository-level because the reusable Docker build's upload job does not declare
 
 | Symptom | Meaning | Action |
 |---|---|---|
-| Job fails with `GH_TOKEN is empty` | `INFRA_DEPLOY_TOKEN` is missing or not visible | Create or update the **repository** secret `INFRA_DEPLOY_TOKEN` |
+| Job fails with `GH_TOKEN is empty` | The `goat-it-infra` Shepherd token was not minted | Check `GOAT_IT_SHEPHERD_APP_ID` / `GOAT_IT_SHEPHERD_PRIVATE_KEY` and that the App is installed on `goat-it-infra` with **Actions: write** |
 | Job fails with `gh (GitHub CLI) is required` | The runner image no longer ships `gh` | Restore `gh` on the runner before retrying |
 | Job fails after about three minutes | The broker run was not found and the deployment outcome is unknown | Locate the run in `antoinezanardi/goat-it-infra` by correlation ID and inspect it before retrying or rolling back |
 | Job fails with the broker run | The broker reported a failed deployment | Open the matching broker run in `goat-it-infra` and follow its runbook |
@@ -168,7 +173,7 @@ failed visibility call only adds a `::warning::` annotation.
   preproduction and `https://admin.goat-it.fr` for production. This repository has no `*_SITE_URL` variables
   because no health probe reads one, so the workflows use the literal URLs documented here; add repository
   variables only if a host move makes the literals stale.
-- **Summary download.** The job downloads the broker's `deploy-summary` artifact with `INFRA_DEPLOY_TOKEN` after
+- **Summary download.** The job downloads the broker's `deploy-summary` artifact with the `goat-it-infra` Shepherd token after
   the broker step, including when it fails, and passes it to the finish step. A download failure is a
   `::warning::`, never a failed step. The finish step validates the file with `jq -e .`; an invalid file is a
   warning and is ignored. When the artifact is missing or invalid, the result falls back to the broker step
@@ -232,3 +237,6 @@ After this change merges, the following repository secrets no longer feed any wo
 - `PRODUCTION_UPDATE_SCRIPT_FULL_PATH`
 
 Only `goat-it-infra` keeps the VPS SSH keys. This repository never used `*_SERVER_KNOWN_HOSTS` secrets.
+
+The retired broker personal access token can be deleted once preproduction and production have both deployed green
+with the `goat-it-shepherd` token.
