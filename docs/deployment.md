@@ -2,7 +2,7 @@
 
 This document is the complete reference for how Goat It Web Admin reaches preproduction and production.
 It covers the CI workflows, the central deployment broker, the required tokens, deployment visibility, failure
-handling, rollback and the retired SSH path.
+handling and rollback.
 
 ---
 
@@ -17,13 +17,13 @@ handling, rollback and the retired SSH path.
 5. [Failure handling](#5-failure-handling)
 6. [Rollback](#6-rollback)
 7. [Deployment visibility](#7-deployment-visibility)
-8. [Retired SSH path and unused secrets](#8-retired-ssh-path-and-unused-secrets)
 
 ## 1. Overview
 
-This repository builds and publishes the admin container image. The private `antoinezanardi/goat-it-infra`
-repository owns the host runtime, Compose stacks, env files, deploy scripts and rollback procedure, and it is
-the only repository that holds the VPS SSH keys.
+This repository builds and publishes the admin container image. The
+[`antoinezanardi/goat-it-infra`](https://github.com/antoinezanardi/goat-it-infra) repository owns the host runtime,
+Compose stacks, env files, deploy scripts and rollback procedure, and it is the only repository that holds the VPS
+SSH keys.
 
 Deployments now run through the central broker:
 
@@ -59,8 +59,7 @@ The release tag is the rollback reference. Do not use the mutable `develop` or `
 
 The `Docker Image Production` environment URL points at the Docker Hub page of the release tag, computed from
 `vars.DOCKER_REGISTRY_IMAGE` and `github.event.release.tag_name`
-(`https://hub.docker.com/repository/docker/<registry-image>/tags/<release-tag>/`). It no longer points at the static
-`DOCKER_HUB_PRODUCTION_IMAGE_URL`, which targets `latest`. `Docker Image Staging` keeps
+(`https://hub.docker.com/repository/docker/<registry-image>/tags/<release-tag>/`). `Docker Image Staging` keeps
 `DOCKER_HUB_STAGING_IMAGE_URL`.
 
 ## 3. Central deployment broker
@@ -130,7 +129,7 @@ repository-level because the reusable Docker build's upload job does not declare
 | Symptom | Meaning | Action |
 |---|---|---|
 | Job fails with `GH_TOKEN is empty` | The `goat-it-infra` Shepherd token was not minted | Check `GOAT_IT_SHEPHERD_APP_ID` / `GOAT_IT_SHEPHERD_PRIVATE_KEY` and that the App is installed on `goat-it-infra` with **Actions: write** |
-| Job fails with `gh (GitHub CLI) is required` | The runner image no longer ships `gh` | Restore `gh` on the runner before retrying |
+| Job fails with `gh (GitHub CLI) is required` | The runner image does not ship `gh` | Restore `gh` on the runner before retrying |
 | Job fails after about three minutes | The broker run was not found and the deployment outcome is unknown | Locate the run in `antoinezanardi/goat-it-infra` by correlation ID and inspect it before retrying or rolling back |
 | Job fails with the broker run | The broker reported a failed deployment | Open the matching broker run in `goat-it-infra` and follow its runbook |
 | Job stops at 30 minutes | The broker run, its 600-second deploy-lock wait or the image pull exceeded the job timeout | Inspect the broker run before retrying |
@@ -148,7 +147,7 @@ and for rollback.
 
 1. Pick the previous release tag from the GitHub releases, the Docker Hub tags or the infra deploy history.
 2. Dispatch `deploy-service.yml` in `goat-it-infra` with `environment: production`, `service: web-admin` and that
-   tag, or follow the private `goat-it-infra` runbook.
+   tag, or follow the `goat-it-infra` runbook.
 3. Verify `https://admin.goat-it.fr` and the infra deploy-history entry.
 
 Do not create a release to roll back, and do not rerun `deploy-to-production.yml` with a mutable tag. The release
@@ -190,7 +189,7 @@ failed visibility call only adds a `::warning::` annotation.
   `SHEPHERD_DEPLOYMENT_ID` as a fallback. When both are empty, the finish step recovers the start record by listing
   the deployments of the target environment and matching the `correlation_id` payload without a `recovered_from`,
   so the original start record receives the final status instead of a duplicate. When no record matches, it warns
-  and creates one. A failed `GITHUB_ENV` append therefore no longer leaves the start record `in_progress`.
+  and creates one. A failed `GITHUB_ENV` append therefore does not leave the start record `in_progress`.
 - **Release comment (production).** The finish step finds the merged pull request titled exactly `Release v<tag>` on
   `main` and creates or updates the single comment carrying the `<!-- goat-it-shepherd:deployment -->` marker with
   the requested and deployed tag, digest, health, migrations, result, broker run link, last audit line and incident
@@ -215,28 +214,3 @@ failed visibility call only adds a `::warning::` annotation.
   Failed reporting steps stay visible as `::warning::` annotations because every visibility step is
   `continue-on-error: true`.
 - **Staging is silent.** Preproduction deploys never comment on a pull request and never open an incident.
-
-## 8. Retired SSH path and unused secrets
-
-The former path ran `.github/actions/deploy` from the deploy jobs, which connected to the VPS over SSH and executed
-a remote update script. It is retired:
-
-- no workflow references `.github/actions/deploy` any more;
-- the action stays in the tree, unused, as the rollback reference for the previous path;
-- no workflow in this repository references a VPS SSH secret.
-
-After this change merges, the following repository secrets no longer feed any workflow and can be deleted:
-
-- `PREPRODUCTION_SERVER_SSH_PRIVATE_KEY`
-- `PREPRODUCTION_SERVER_SSH_USER`
-- `PREPRODUCTION_SERVER_SSH_ADDRESS`
-- `PREPRODUCTION_UPDATE_SCRIPT_FULL_PATH`
-- `PRODUCTION_SERVER_SSH_PRIVATE_KEY`
-- `PRODUCTION_SERVER_SSH_USER`
-- `PRODUCTION_SERVER_SSH_ADDRESS`
-- `PRODUCTION_UPDATE_SCRIPT_FULL_PATH`
-
-Only `goat-it-infra` keeps the VPS SSH keys. This repository never used `*_SERVER_KNOWN_HOSTS` secrets.
-
-The retired broker personal access token can be deleted once preproduction and production have both deployed green
-with the `goat-it-shepherd` token.
