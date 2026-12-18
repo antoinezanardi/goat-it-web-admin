@@ -143,7 +143,7 @@
     "playwright": "^1.66.0",
     "playwright-core": "^1.66.0",
     "radashi": "^13.1.2",
-    "rimraf": "^6.1.4",
+    "rimraf": "^6.1.5",
     "semantic-release": "^26.0.2",
     "semantic-release-export-data": "^1.2.0",
     "tailwindcss": "^4.3.5",
