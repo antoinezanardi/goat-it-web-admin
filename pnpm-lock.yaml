@@ -205,8 +205,8 @@ importers:
         specifier: ^10.6.0
         version: 10.6.0
       '@goat-it/schemas':
-        specifier: ^0.1.0
-        version: 0.1.0(@faker-js/faker@10.6.0)(zod@4.6.7)
+        specifier: ^0.1.1
+        version: 0.1.1(@faker-js/faker@10.6.0)(zod@4.6.7)
       '@iconify-json/circle-flags':
         specifier: ^1.2.15
         version: 1.2.15
@@ -1355,8 +1355,8 @@ packages:
   '@floating-ui/vue@1.1.11':
     resolution: {integrity: sha512-HzHKCNVxnGS35r9fCHBc3+uCnjw9IWIlCPL683cGgM9Kgj2BiAl8x1mS7vtvP6F9S/e/q4O6MApwSHj8hNLGfw==}
 
-  '@goat-it/schemas@0.1.0':
-    resolution: {integrity: sha512-kRAX0GUT8b6gLCEG3+yWGKj4liIb/m0Adx1fyRpkzjvvuoU24GZqGB/FFygod7dPY0/pZeoofkOlKAFpSDL1ag==}
+  '@goat-it/schemas@0.1.1':
+    resolution: {integrity: sha512-KZ+Sa6hLzLi5zoEeLCxJWZubkkgtplEeLgzLiTEYho75Ps5u25umr0nAOXip7FW/CbMjzYL6cA0Qfsywic6DjQ==}
     engines: {node: ^20.19.0 || ^22.13.0 || >=24.0.0}
     peerDependencies:
       '@faker-js/faker': ^10.6.0
@@ -9812,7 +9812,7 @@ snapshots:
       - '@vue/composition-api'
       - vue
 
-  '@goat-it/schemas@0.1.0(@faker-js/faker@10.6.0)(zod@4.6.7)':
+  '@goat-it/schemas@0.1.1(@faker-js/faker@10.6.0)(zod@4.6.7)':
     dependencies:
       zod: 4.6.7
     optionalDependencies:
