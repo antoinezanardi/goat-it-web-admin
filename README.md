@@ -3,7 +3,7 @@
 </h1>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/antoinezanardi/goat-it-web-admin/refs/heads/develop/public/img/logo/logo-512.avif" alt="Goat It Web Admin Logo" width="200"/>
+  <img src="public/img/logo/banner.png" alt="Goat It Web Admin" width="100%"/>
 </p>
 
 ---
